@@ -128,6 +128,9 @@ const Screens = (() => {
   // 开局主角设定页（「命格笺」：海报模式 + 背影剪影 + 竖幅宣纸三栏 + 十二时辰圆盘，固定命宫「空宫」）
   function naming(back = title) {
     hideAll();
+    const d = $('#decor'), df = $('#decor-front');
+    if (d) d.innerHTML = '';
+    if (df) df.innerHTML = '';
     const el = scr('naming'); el.innerHTML = ''; el.classList.remove('hidden');
     bgBackdrop(el, 'lantern_street.jpg', 'scr-bg profile-band divine-band');
     el.insertAdjacentHTML('beforeend', `<div class="divine-veil naming-veil" aria-hidden="true"></div>

@@ -2,13 +2,20 @@
 // 每个玩法返回 Promise，结束时把结果交回剧情引擎
 const Mini = (() => {
   const E = Decor.el;
-  let root;
+  let root, hudWasHidden = false;
   function open(cls) {
     root = document.getElementById('minigame');
+    const hud = document.getElementById('hud');
+    if (hud && root.classList.contains('hidden')) hudWasHidden = hud.classList.contains('hidden');
+    if (hud) hud.classList.add('hidden');
     root.innerHTML = ''; root.className = 'mini ' + cls; root.classList.remove('hidden');
     return root;
   }
-  function close() { root.classList.add('hidden'); root.innerHTML = ''; root.className = 'mini hidden'; }
+  function close() {
+    root.classList.add('hidden'); root.innerHTML = ''; root.className = 'mini hidden';
+    const hud = document.getElementById('hud');
+    if (hud && !hudWasHidden && typeof Engine !== 'undefined' && Engine.state()) hud.classList.remove('hidden');
+  }
   function slip(html, stageTitle = '') { // 右侧去框文字区：左 2px 酒红竖线 + 阶段竖排大字
     let s = root.querySelector('.mini-slip');
     if (!s) { s = document.createElement('div'); s.className = 'mini-slip'; root.appendChild(s); }
@@ -786,13 +793,13 @@ const Mini = (() => {
 
       const STAGE_TIPS = isJie
         ? {
-            merge: { t: '松股', b: `顺着旧结理清 <b>${who[0]}</b> 与 <b>${who[1]}</b> 绞在一起的两缕发梢。<br>按住左键将左侧发梢拉至右侧发梢点齐，预备拆解。` },
+            merge: { t: '松股', b: `顺着旧结理清 <b class="nowrap">${who[0]}</b> 与 <b class="nowrap">${who[1]}</b> 绞在一起的两缕发梢。<br>按住左键将左侧发梢拉至右侧发梢点齐，预备拆解。` },
             wind: { t: '逆绕', b: `按住左键从<b>酒红四角星</b>处出发，逆着旧纹沿着虚线退绕 <b>${totalLoops} 圈</b>。<br>偏离虚线会滑脱重绕本圈；滑脱 <b>3 次</b>即告失败。每解一圈左侧青丝短一截（-${costPerLoop}）。` },
             tighten: { t: '抽线', b: '按住<b>空格键</b>或<b>鼠标左键</b>拉动张力条。<br>待标线进入<b>酒红「抽开」段</b>松手即可散结；拉进顶端<b>黑色</b>会扯断头发并多扣 2 青丝重来。' },
             seal: { t: '散结', b: '旧结已然松散。点击右侧纸签「收好」结束解结。' },
           }
         : {
-            merge: { t: '合股', b: `把 <b>${who[0]}</b> 与 <b>${who[1]}</b> 的两缕发梢并成一股。<br>按住左键拖动左侧发梢红点，移到右侧红点上即可吸附合一。` },
+            merge: { t: '合股', b: `把 <b class="nowrap">${who[0]}</b> 与 <b class="nowrap">${who[1]}</b> 的两缕发梢并成一股。<br>按住左键拖动左侧发梢红点，移到右侧红点上即可吸附合一。` },
             wind: { t: '绕结', b: `按住左键，从<b>酒红四角星</b>处出发，沿着星轨虚线慢慢绕完 <b>${totalLoops} 圈</b>。<br>偏离虚线超过容差会<b>滑脱</b>重绕本圈；滑脱 <b>3 次</b>结发即告失败。<br>每绕一圈，左侧青丝都会短一截（-${costPerLoop}）。` },
             tighten: { t: '收紧', b: `按住<b>空格键</b>或<b>鼠标左键</b>拉紧发结，右侧张力条会往上涨。<br>${allowLive ? '<b>淡酒红段</b>为活扣，<b>深酒红段</b>为死结，' : '<b>深酒红段</b>为死结，'}顶端<b>黑色</b>会扯断头发。看准停下时松手。` },
             seal: { t: '封结', b: '这一枚结发已然成契。点击右侧纸签「收好」带回手边。' },
@@ -810,8 +817,8 @@ const Mini = (() => {
       function merge() {
         workG.innerHTML = '';
         slip(isJie
-          ? `${opTip('把两缕绞在一起的发梢理齐。')}旧结里纠缠着两缕发丝：一缕是<b>${who[0]}</b>，一缕是<b>${who[1]}</b>。<br><br>按住左键，把<b>左边发梢</b>拖到<b>右边发梢</b>点齐，方可顺纹逆解。`
-          : `${opTip('把两缕头发的发梢并在一起。')}画面上方垂着两缕头发：一缕是<b>${who[0]}</b>，一缕是<b>${who[1]}</b>。<br><br>按住左键，把<b>左边发梢</b>的酒红小圆点拖到<b>右边发梢</b>上合并。`, names.merge);
+          ? `${opTip('把两缕绞在一起的发梢理齐。')}旧结里纠缠着两缕发丝：一缕是<b class="nowrap">${who[0]}</b>，一缕是<b class="nowrap">${who[1]}</b>。<br><br>按住左键，把<b>左边发梢</b>拖到<b>右边发梢</b>点齐，方可顺纹逆解。`
+          : `${opTip('把两缕头发的发梢并在一起。')}画面上方垂着两缕头发：一缕是<b class="nowrap">${who[0]}</b>，一缕是<b class="nowrap">${who[1]}</b>。<br><br>按住左键，把<b>左边发梢</b>的酒红小圆点拖到<b>右边发梢</b>上合并。`, names.merge);
         const lRoot = { x: cx - 175, y: 195 }, rRoot = { x: cx + 175, y: 195 };
         let lTip = { x: cx - 145, y: 655 };
         const rTip = { x: cx + 145, y: 655 };

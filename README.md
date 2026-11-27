@@ -29,7 +29,6 @@
 - `data/characters.js` 角色表（立绘文件、简介、判词）
 - `data/chapter1.js` 剧本（格式说明写在文件开头）
 - `assets/chars/` 抠好的透明底立绘
-- `tools/cutout.py` 白底立绘抠图脚本：`python3 tools/cutout.py 输入 输出.png`
 
 ## 2026-11-27 规范更新
 日常对话改为「安静模式」：背景全彩、画面干净；海报式图形层只用于标题、章节卡、菜单、人物、星盘和关键时刻。详见 01_策划/Antigravity任务队列.md。
