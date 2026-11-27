@@ -1,0 +1,13 @@
+.DS_Store
+**/.DS_Store
+__pycache__/
+**/__pycache__/
+_backup/
+_backup*/
+**/_backup/
+**/_backup*/
+tools/_*.png
+*.key
+*.pem
+.env
+.env.*

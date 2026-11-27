@@ -1,0 +1,86 @@
+<!DOCTYPE html>
+<html lang="zh-CN">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>（标题待定）</title>
+<link rel="icon" href="data:image/svg+xml,<svg xmlns='http://www.w3.org/2000/svg' viewBox='-54 -54 108 108'><path fill='%239b1b30' d='M0,-48 C4,-8 8,-4 48,0 C8,4 4,8 0,48 C-4,8 -8,4 -48,0 C-8,-4 -4,-8 0,-48Z'/></svg>">
+<link rel="stylesheet" href="css/style.css">
+</head>
+<body>
+<div id="stage">
+  <!-- 运镜容器：背景、装饰与立绘随镜头推近与视差联动 -->
+  <div id="camera">
+    <!-- 背景层：单色图像 + 上白中深灰下白压调 + 平面图形 + 细线 -->
+    <div id="bg-layer"><div id="bg-img"></div><div id="bg-tone"></div><div id="bg-band"></div></div>
+    <svg id="decor" viewBox="0 0 1920 1080" preserveAspectRatio="xMidYMid slice"></svg>
+    <!-- 立绘层（全屏唯一全彩） -->
+    <div id="char-layer"></div>
+    <!-- 前景装饰（压在立绘上的少量线和星） -->
+    <svg id="decor-front" viewBox="0 0 1920 1080" preserveAspectRatio="xMidYMid slice"></svg>
+  </div>
+  <!-- 全屏 CG 层：位于舞台之上、HUD 与对话框之下 -->
+  <div id="cg-layer"></div>
+
+  <!-- HUD：青丝（左缘发丝线）、风声（右上四角星） -->
+  <div id="hud">
+    <div id="qingsi" title="青丝"><div id="qingsi-line"></div><span id="qingsi-num"></span></div>
+    <div id="daycard-mini"></div><div id="stats-mini"></div>
+    <div id="fengsheng" title="风声"><img src="assets/ui/parts/star_red.png" alt=""><span id="fengsheng-num"></span></div>
+  </div>
+
+  <!-- 选项：宣纸结扣条 -->
+  <div id="choices"></div>
+
+  <!-- 对话框 -->
+  <div id="dialogue" class="hidden">
+    <div id="speaker"><span id="speaker-name"></span></div>
+    <div id="text"></div>
+    <div id="controls">
+      <button data-act="auto" title="自动">AUTO</button>
+      <button data-act="skip" title="快进">SKIP</button>
+      <button data-act="log" title="记录">LOG</button>
+      <button data-act="menu" title="菜单">MENU</button>
+    </div>
+    <div id="next-mark"></div>
+  </div>
+
+  <!-- 覆盖层：标题、菜单、存读档、记录、人物、星盘、设置 -->
+  <div id="screen-title" class="screen"></div>
+  <div id="screen-naming" class="screen hidden"></div>
+  <div id="screen-menu" class="screen hidden"></div>
+  <div id="screen-save" class="screen hidden"></div>
+  <div id="screen-log" class="screen hidden"></div>
+  <div id="screen-chars" class="screen hidden"></div>
+  <div id="screen-gallery" class="screen hidden"></div>
+  <div id="screen-notes" class="screen hidden"></div>
+  <div id="screen-chat" class="screen hidden"></div>
+  <div id="screen-map" class="screen hidden"></div>
+  <div id="screen-settings" class="screen hidden"></div>
+  <div id="minigame" class="mini hidden"></div>
+  <div id="map-select" class="hidden"></div>
+  <div id="intro-card" class="hidden"></div>
+  <div id="card" class="hidden"></div>
+  <div id="rumor" class="hidden"></div>
+  <div id="tip-card" class="hidden"></div>
+  <div id="wipe"></div>
+  <div id="toast"></div>
+</div>
+<script src="js/lib/gsap.min.js"></script>
+<script src="data/characters.js"></script>
+<script src="data/intros.js"></script>
+<script src="data/gua.js"></script>
+<script src="data/xingxiu.js"></script>
+<script src="data/chapter1.js"></script>
+<script src="data/chapter2.js"></script>
+<script src="data/chapter3.js"></script>
+<script src="data/chapter4.js"></script>
+<script src="js/sfx.js"></script>
+<script src="js/decor.js"></script>
+<script src="js/minigames.js"></script>
+<script src="js/engine.js"></script>
+<script src="js/chat.js"></script>
+<script src="js/screens.js"></script>
+<script src="js/main.js"></script>
+</body>
+</html>
