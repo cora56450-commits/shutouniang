@@ -31,12 +31,19 @@ const Chat = (() => {
     if (err && /abort/i.test(err.name || '')) return '请求超时，请稍后再试';
     return '这个服务商不允许网页直接调用，换一个兼容 OpenAI 格式、允许浏览器调用的服务商';
   }
+  // 没起名的旧存档：name 为「无名」、nick 可能是旧默认值「阿姐」，都当作没有
   function playerIdentity() {
     const pl = Engine.state()?.player;
-    return {
-      name: pl?.name || '无名',
-      nick: pl?.nick || '阿姐',
-    };
+    const name = pl?.name && pl.name !== '无名' ? pl.name : '';
+    const nick = name && pl?.nick && pl.nick !== '阿姐' ? pl.nick : '';
+    return { name, nick };
+  }
+  // 角色的「迷雾」提示：CHARACTERS[id].chatPrompt 可以是字符串，或按章节名取值的对象（{ '第二章 · 入宫': '…', default: '…' }）
+  function chatPromptOf(c, st) {
+    const cp = c.chatPrompt;
+    if (!cp) return '';
+    if (typeof cp === 'string') return cp;
+    return cp[st?.chapter] || cp.default || '';
   }
   function buildSystemPrompt(id) {
     const c = CHARACTERS[id];
@@ -48,10 +55,14 @@ const Chat = (() => {
       `你是半架空唐风宫廷玄幻解谜游戏中的角色「${c.name}」（${c.title}）。`,
       `人物简介：${c.info}`,
       `判词基调：${c.verse}`,
-      `玩家（梳头娘子）名叫 ${pl.name}，熟人叫她 ${pl.nick}。`,
+      pl.name
+        ? `玩家（梳头娘子）名叫 ${pl.name}${pl.nick ? `，熟人叫她 ${pl.nick}` : ''}。`
+        : '玩家（梳头娘子）没有留下名字。称呼她「掌饰」或「你」，不要叫她「阿姐」，也不要替她起名字。',
       `当前状态参考：与梳头娘子的缘值为 ${yuan}，当前宫中风声为 ${f}。`,
+      chatPromptOf(c, st),
+      '你只知道到目前为止已经发生过的事：不预言、不暗示将来的走向与结局，被问到未来或换命之类的事时，按你此刻的处境含糊带过或回避。',
       `请始终以第一人称、贴合唐风古意又克制自然的口吻与玩家对话，每次回复 1～3 句即可，不要跳出设定。`,
-    ].join('\n');
+    ].filter(Boolean).join('\n');
   }
 
   async function callChatAPI(cfg, messages, extra = {}) {

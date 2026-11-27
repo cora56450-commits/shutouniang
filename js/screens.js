@@ -27,6 +27,11 @@ const Screens = (() => {
     { file: 'cg_20_end_heng.jpg', title: '结局 · 恒', sub: '双结同命 · 恒卦' },
     { file: 'cg_21_end_mingyi.jpg', title: '结局 · 明夷', sub: '光明入地 · 明夷卦' },
     { file: 'cg_22_end_fu.jpg', title: '结局 · 复', sub: '一阳来复 · 复卦' },
+    { file: 'cg_23_end_jie.jpg', title: '解', sub: '结局' },
+    { file: 'cg_24_end_tongren.jpg', title: '同人', sub: '结局' },
+    { file: 'cg_25_end_dun.jpg', title: '遁', sub: '结局' },
+    { file: 'cg_26_end_kan.jpg', title: '坎', sub: '结局' },
+    { file: 'cg_27_end_daguo.jpg', title: '大过', sub: '结局' },
   ];
   const sfx = n => { if (typeof Sfx !== 'undefined') Sfx.play(n); };
   const scr = n => document.getElementById('screen-' + n);
@@ -137,23 +142,8 @@ const Screens = (() => {
     E('ellipse', { cx: 1020, cy: 520, rx: 640, ry: 370, transform: 'rotate(14 1020 520)', class: 'orbit dashed' }, s);
     Decor.hexBand(s, 965, 62, 288);
 
-    // 左半区：只画背影的梳头娘剪影（低髻、桃木梳、黑布发囊）
-    const silG = E('g', { class: 'naming-sil', transform: 'translate(350,150)' }, s);
-    // 广袖襦裙背影、双袖自然垂落、颈背微露
-    E('path', { d: 'M186,192 Q210,180 234,192 L294,234 Q326,306 336,446 L292,456 L278,350 L296,760 L124,760 L142,350 L128,456 L84,446 Q94,306 126,234 Z', fill: '#1c1b1e', stroke: 'rgba(255,255,255,.22)', 'stroke-width': 1.5 }, silG);
-    E('path', { d: 'M172,175 Q210,192 248,175 L252,216 Q210,230 168,216 Z', fill: '#2a282c' }, silG);
-    // 背影长发轮廓与低垂挽髻（绝不露脸）
-    E('path', { d: 'M152,116 C152,46 268,46 268,116 C268,154 246,182 210,190 C174,182 152,154 152,116 Z', fill: '#171618', stroke: 'rgba(255,255,255,.18)', 'stroke-width': 1.2 }, silG);
-    E('path', { d: 'M148,144 Q138,176 154,196 M272,144 Q282,176 266,196', fill: 'none', stroke: '#171618', 'stroke-width': 4, 'stroke-linecap': 'round' }, silG);
-    E('ellipse', { cx: 210, cy: 176, rx: 34, ry: 21, fill: '#121113', stroke: 'rgba(255,255,255,.24)', 'stroke-width': 1.4 }, silG);
-    // 桃木梳（斜插低髻上缘，温润木色齿梳微露）
-    const combG = E('g', { transform: 'translate(228,154) rotate(22)' }, silG);
-    E('path', { d: 'M-26,0 A26,18 0 0,1 26,0 L26,6 L-26,6 Z', fill: '#b88356', stroke: '#f3e5d0', 'stroke-width': 1 }, combG);
-    [-20, -14, -8, -2, 4, 10, 16, 22].forEach(tx => E('line', { x1: tx, y1: 6, x2: tx, y2: 18, stroke: '#b88356', 'stroke-width': 1.6 }, combG));
-    // 腰际红丝绦与黑布发囊
-    E('path', { d: 'M140,382 Q210,398 280,382', fill: 'none', stroke: 'var(--wine)', 'stroke-width': 3.5 }, silG);
-    E('rect', { x: 244, y: 386, width: 32, height: 46, rx: 4, fill: '#121114', stroke: 'var(--wine)', 'stroke-width': 1.6 }, silG);
-    E('line', { x1: 260, y1: 432, x2: 260, y2: 470, stroke: 'var(--wine)', 'stroke-width': 2 }, silG);
+    // 左半区：主角背影（AI 出的矢量风透明图，不露脸；Cora：这类人物/装饰一律用 AI 图，不用 CSS/SVG 画）
+    el.insertAdjacentHTML('beforeend', '<img class="naming-back" src="assets/ui/player_back.png" alt="">');
 
     const SHICHEN = [
       { k: '子', desc: '此命生于子夜，心细而静，宜辨微丝。' },
@@ -222,7 +212,7 @@ const Screens = (() => {
     const updatePreview = () => {
       const n = cleanHan(nameIn.value);
       prevEl.textContent = `梳头娘子　${n || '〇〇'}`;
-      if (!nickTouched) nickIn.placeholder = n ? ('阿' + n.slice(-1)) : '阿姐';
+      if (!nickTouched) nickIn.placeholder = n ? ('阿' + n.slice(-1)) : '阿禾';
     };
     const pool = (typeof PLAYER_NAMES !== 'undefined' && PLAYER_NAMES.length) ? PLAYER_NAMES : ['青禾', '蘅', '知微'];
     nameIn.value = '';
@@ -336,9 +326,9 @@ const Screens = (() => {
     el.insertAdjacentHTML('beforeend', `<h2 class="split-h2">${titleStr[0]}<b>${titleStr[1]}</b></h2><div class="script-title vert">${mode === 'save' ? 'Save' : 'Load'}</div>`);
     backBtn(el, back);
     const s = svgFull(el), saves = Engine.saves();
-    // 多重交错轨道
-    [0, 12, -16, 24].forEach((rot, k) => E('ellipse', { cx: 1020, cy: 520, rx: 760 - k * 90, ry: 270 + k * 45, transform: `rotate(${rot} 1020 520)`, class: 'orbit' + (k % 2 ? ' wine-line' : '') }, s));
-    E('ellipse', { cx: 920, cy: 500, rx: 360, ry: 310, class: 'orbit' }, s);
+    // 只留两条轨道：一条酒红细线串起六枚卦笺星，一条淡灰衬底
+    E('ellipse', { cx: 1048, cy: 330, rx: 760, ry: 130, transform: 'rotate(-9 1048 330)', class: 'orbit wine-line' }, s);
+    E('ellipse', { cx: 1020, cy: 560, rx: 820, ry: 330, transform: 'rotate(-6 1020 560)', class: 'orbit' }, s);
     Decor.hexBand(s, 965, 62, 288);
 
     const pos = [[410, 460], [665, 420], [920, 380], [1175, 340], [1430, 300], [1685, 260]];
@@ -394,11 +384,11 @@ const Screens = (() => {
     const c = CHARACTERS[id], v = Engine.state()?.vars?.[c.bond] ?? 0;
     const s = svgFull(el);
     // 身后巨大酒红四角星
-    Decor.star(s, 790, 450, 400);
+    Decor.star(s, 650, 450, 400);
     // 缘值轨道：绕过人物与右侧发簪的细线椭圆
-    const cx = 920, cy = 490, rx = 560, ry = 350;
+    const cx = 880, cy = 490, rx = 600, ry = 350;
     E('ellipse', { cx, cy, rx, ry, transform: `rotate(-14 ${cx} ${cy})`, class: 'orbit wine-line' }, s);
-    E('ellipse', { cx: 880, cy: 540, rx: 460, ry: 270, transform: `rotate(12 880 540)`, class: 'orbit' }, s);
+    E('ellipse', { cx: 760, cy: 540, rx: 460, ry: 270, transform: `rotate(12 760 540)`, class: 'orbit' }, s);
     const t = -Math.PI * 0.35 + Math.min(100, v) / 100 * Math.PI * 1.65;
     const rot = -14 * Math.PI / 180;
     const ex = rx * Math.cos(t), ey = ry * Math.sin(t);
@@ -555,7 +545,7 @@ const Screens = (() => {
       const a = -Math.PI / 2 - (k - 24) * Math.PI * 2 / 28;
       E('line', { x1: cx + 330 * Math.cos(a), y1: cy + 330 * Math.sin(a), x2: cx + 390 * Math.cos(a), y2: cy + 390 * Math.sin(a), stroke: '#fff', opacity: k % 7 === 3 ? .55 : .25 }, s);
       if (typeof XINGXIU !== 'undefined' && XINGXIU.list[k]) {
-        const tx = E('text', { x: cx + 360 * Math.cos(a), y: cy + 360 * Math.sin(a) + 5, 'text-anchor': 'middle', style: 'font-size:13px;fill:rgba(255,255,255,.42)' }, s);
+        const tx = E('text', { x: cx + 360 * Math.cos(a), y: cy + 360 * Math.sin(a) + 5, 'text-anchor': 'middle', style: 'font-size:15px;fill:rgba(255,255,255,.5)' }, s);
         tx.textContent = XINGXIU.list[k].short;
       }
     }
@@ -572,7 +562,7 @@ const Screens = (() => {
         E('circle', { cx: x, cy: y, r: 16, fill: 'none', stroke: '#fff', 'stroke-width': 1, opacity: .35 }, s);
       }
       const dist = n.length > 1 ? 66 : 54;
-      const tx = E('text', { x: x + dist * Math.cos(a), y: y + dist * Math.sin(a) + 12, 'text-anchor': 'middle', style: `font-size:34px;letter-spacing:4px;fill:${on ? '#e0566b' : 'rgba(255,255,255,.72)'}` }, s); tx.textContent = n;
+      const tx = E('text', { x: x + dist * Math.cos(a), y: y + dist * Math.sin(a) + 12, 'text-anchor': 'middle', style: `font-family:var(--xing);font-size:46px;letter-spacing:2px;fill:${on ? '#e0566b' : 'rgba(255,255,255,.78)'}` }, s); tx.textContent = n;
     });
   }
 

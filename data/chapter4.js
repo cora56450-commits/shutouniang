@@ -468,6 +468,7 @@ const CH5_LINES = [
 
   { label: 'c4_jie' },
   { hide: 'cuixuan' },
+  { cg: 'cg_23_end_jie.jpg' },
   { ending: '解' },
   { text: '雷水解。解者，缓也。雷雨作，百果草木皆甲坼。' },
   { text: '换命没有成。帝星留在了它落下的地方。' },
@@ -500,6 +501,7 @@ const CH5_LINES = [
 
   { label: 'c4_tongren' },
   { hide: 'yinzhao' },
+  { cg: 'cg_24_end_tongren.jpg' },
   { ending: '同人' },
   { text: '天火同人。同人于野，亨。' },
   { text: '结成的那一刻，那颗多出来的星没有走，也没有留在他一个人身上。它分成了两半。' },
@@ -509,7 +511,7 @@ const CH5_LINES = [
   { goto: 'c4_fin' },
 
   { label: 'c4_kan' },
-  { cg: null },
+  { cg: 'cg_26_end_kan.jpg' },
   { ending: '坎' },
   { text: '坎为水。习坎，重险也。' },
   { text: '程内侍带人来的时候，天还没亮。' },
@@ -519,7 +521,7 @@ const CH5_LINES = [
   { goto: 'c4_fin' },
 
   { label: 'c4_daguo' },
-  { cg: null },
+  { cg: 'cg_27_end_daguo.jpg' },
   { ending: '大过' },
   { text: '泽风大过。栋桡，本末弱也。' },
   { text: '你对着铜镜，满头白发。' },
@@ -529,7 +531,7 @@ const CH5_LINES = [
   { goto: 'c4_fin' },
 
   { label: 'c4_dun' },
-  { cg: null },
+  { cg: 'cg_25_end_dun.jpg' },
   { hide: 'hepo' },
   { ending: '遁' },
   { text: '天山遁。遁，亨，小利贞。' },

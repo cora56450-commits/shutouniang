@@ -39,7 +39,7 @@ const Engine = (() => {
     $('#choices').innerHTML = ''; $('#choices').classList.remove('open', 'over-cg');
     $('#char-layer')?.classList.remove('choices-open');
     const pName = player?.name?.trim();
-    const pNick = player?.nick?.trim() || (pName ? '阿' + pName.slice(-1) : '阿姐');
+    const pNick = player?.nick?.trim() || (pName ? '阿' + pName.slice(-1) : '');
     S = {
       i: 0, vars: { ...DEFAULT_VARS },
       player: { name: pName || '无名', nick: pNick, shichen: player?.shichen || '不记得' },
@@ -106,7 +106,7 @@ const Engine = (() => {
       gua: g.gua, upper: g.upper, lower: g.lower, bian: g.bian,
       upperInfo: TRIGRAM_INFO[g.upper], lowerInfo: TRIGRAM_INFO[g.lower],
       name: (pl && pl.name && pl.name !== '无名') ? pl.name : (pl?.name || '你'),
-      nick: (pl && pl.nick) ? pl.nick : '阿姐',
+      nick: (pl && pl.nick) ? pl.nick : '你',
     };
     return String(t).replace(/\{(\w+)\}/g, (m, k) => map[k] ?? S?.vars?.[k] ?? m);
   }
@@ -420,6 +420,23 @@ const Engine = (() => {
   function advance() { if (waitingChoice) return; if (typing) finishTyping(); else { sfx('click'); step(); } }
 
   // 章节/日期卡：正中竖幅挂轴从上往下展开，主标题率先清晰显影，点击继续（GSAP 时间轴）
+  // 挂轴主标题：「第X章 · 章名」拆成两列（右小左大），其余保持一列；都不折行
+  function cardTitleHTML(t) {
+    const m = String(t).match(/^(\S*章)\s*·\s*(.+)$/);
+    return m ? `<span class="card-t-pre">${m[1]}</span><br>${m[2]}` : t;
+  }
+  // 单列仍比挂轴可用高度长时按比例缩小字号，避免一个字单独成列或出界
+  function fitCardTitle(c) {
+    const t = c.querySelector('.card-t'), box = c.querySelector('.scroll-inner');
+    if (!t || !box) return;
+    t.style.fontSize = '';
+    const fit = () => {
+      const avail = box.getBoundingClientRect().height, need = t.getBoundingClientRect().height;
+      if (avail > 0 && need > avail) t.style.fontSize = Math.floor(parseFloat(getComputedStyle(t).fontSize) * avail / need * 0.96) + 'px';
+    };
+    fit();
+    if (document.fonts?.ready) document.fonts.ready.then(() => { t.style.fontSize = ''; fit(); });
+  }
   function showCard(l) {
     if (l.day) S.day = l.day; updateHUD();
     $('#dialogue').classList.add('hidden'); stopSkip(); sfx('page');
@@ -429,12 +446,13 @@ const Engine = (() => {
       <div class="scroll-banner">
         <div class="scroll-inner">
           ${l.day ? `<div class="card-d">${fill(l.day)}</div>` : ''}
-          <div class="card-t">${fill(l.card)}</div>
+          <div class="card-t">${cardTitleHTML(fill(l.card))}</div>
           <div class="card-s">${fill(l.sub || '')}</div>
         </div>
         <img class="scroll-seal" src="assets/ui/parts/seal.png" alt="">
       </div>`;
     c.classList.remove('hidden'); waitingChoice = true;
+    fitCardTitle(c);
     const useGsap = window.gsap && !reduced();
     c.dataset.anim = useGsap ? 'gsap' : 'css';
     if (useGsap) {
@@ -730,7 +748,7 @@ const Engine = (() => {
     $('#char-layer')?.classList.remove('choices-open');
     S = JSON.parse(JSON.stringify(all[n]));
     S.introsShown = S.introsShown || {}; S.tipsShown = S.tipsShown || {}; S.rumors = S.rumors || {};
-    if (!S.player || !S.player.name) S.player = { name: '无名', nick: '阿姐', shichen: '不记得' };
+    if (!S.player || !S.player.name) S.player = { name: '无名', nick: '', shichen: '不记得' };
     restoreVisuals(); step(); return true;
   }
   return {

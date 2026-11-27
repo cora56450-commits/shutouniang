@@ -49,7 +49,10 @@ const Decor = (() => {
     const g = el('g', { class: 'spin', style: 'animation-duration:90s' }, p);
     el('circle', { cx, cy, r: r - 14, class: 'orbit' }, g);
     el('path', { id, d: `M${cx - r},${cy} a${r},${r} 0 1,1 ${2 * r},0 a${r},${r} 0 1,1 ${-2 * r},0`, fill: 'none' }, g);
-    const t = el('text', { class: 'ring-text' }, g);
+    // 文字均匀铺满整圈（首尾相接），不会有最后一个字孤零零挂在弧尾。
+    // Chrome 不支持 textPath 的 textLength，这里按周长直接算字距（.ring-text 字号 15px）
+    const n = [...text].length, gap = Math.max(2, (2 * Math.PI * r - n * 15) / n);
+    const t = el('text', { class: 'ring-text', style: `letter-spacing:${gap.toFixed(2)}px` }, g);
     const tp = el('textPath', { href: `#${id}` }, t);
     tp.textContent = text;
   }

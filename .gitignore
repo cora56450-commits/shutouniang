@@ -11,3 +11,6 @@ tools/_*.png
 *.pem
 .env
 .env.*
+
+# 毛笔字完整字体只在本地用来裁剪（tools/subset_fonts.py），线上只发裁好的 woff2
+assets/fonts/*.ttf
