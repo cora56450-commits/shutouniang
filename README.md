@@ -50,3 +50,24 @@
 | `#rumor` | `34` | 京中传闻右入新闻条 |
 | `#wipe` | `50` | 四角星全屏转场 |
 | `#toast` | `60` | 轻提示横条（空内容自动隐藏，回标题立即清空） |
+
+## 线上网址与以后怎么更新上线
+- 线上网址：https://cora56450-commits.github.io/shutouniang/
+- 仓库：https://github.com/cora56450-commits/shutouniang （公开，GitHub Pages 从 `main` 分支根目录发布）
+
+改完代码或剧本后，在 `03_游戏` 目录里执行：
+
+```bash
+git add -A
+git commit -m "说明这次改了什么"
+git push
+```
+
+推送后 GitHub 会自动重新发布，通常 1～2 分钟后刷新网址即可看到（浏览器有缓存时按 Cmd+Shift+R 强制刷新）。发布进度可在仓库的 Actions 页查看。
+
+注意：
+- **线上路径区分大小写**，Mac 本地不区分。剧本或代码里写的文件名必须和 `assets/` 里的真实文件名大小写完全一致，否则本地能显示、线上 404。
+- 备份文件夹（`_backup*/`）和 `tools/_*.png` 检查图已在 `.gitignore` 里排除，不会上传。
+- 单个文件不能超过 100MB（GitHub 限制）；整个站点建议控制在 1GB 以内。
+- 永远不要把 API Key 写进代码。玩家的 Key 只存在各自浏览器本地（设置页填写）。
+- 仓库是公开的：剧本、美术任何人都能看到。
