@@ -71,3 +71,4 @@ git push
 - 单个文件不能超过 100MB（GitHub 限制）；整个站点建议控制在 1GB 以内。
 - 永远不要把 API Key 写进代码。玩家的 Key 只存在各自浏览器本地（设置页填写）。
 - 仓库是公开的：剧本、美术任何人都能看到。
+- 毛笔字体（马善政楷书、志莽行书）只上传了按实际用字裁好的 woff2。**改了章节名、页面大标题、人物名或游戏名之后**，先在本目录运行 `python3 tools/subset_fonts.py`（需要 `pip3 install --user fonttools brotli`）重新裁剪，再 commit + push，否则新字会显示成普通宋体。完整 ttf 只保留在本地 `assets/fonts/`。
