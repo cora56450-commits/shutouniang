@@ -474,7 +474,7 @@ const SCRIPT = {
     { goto: 'ch1_fin' },
 
     { label: 'ch1_mingyi' },
-    { text: '街巷里的丢发流言、东宫里的活扣红丝、钦天监上方的客星——风声已紧，明日便是深宫。' },
+    { text: '街巷里的丢发流言、东宫侧殿那一枚红丝结、司天台上方的客星——风声已紧，明日便是深宫。' },
 
     { label: 'ch1_fin' },
     { cg: 'cg_05_wedding_star.jpg' },

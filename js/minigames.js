@@ -160,18 +160,20 @@ const Mini = (() => {
         const hit = BUN_MAP.find(([re]) => re.test(name || ''));
         return hit ? { img: hit[1], desc: hit[2] } : { img: 'bun_gaoji.png', desc: '端庄正髻，稳重得体' };
       };
-      const inferChar = w => !w ? 'lujiuniang' : w.includes('崔') ? 'cuixuan' : w.includes('殷') ? 'yinzhao' : w.includes('郑') ? 'zhengguifei' : w.includes('沈') ? 'shensishi' : (w.includes('何') || w.includes('卢夫人')) ? 'hepo' : 'lujiuniang';
+      const inferChar = w => !w ? 'lujiuniang' : w.includes('崔') ? 'cuixuan' : w.includes('殷') ? 'yinzhao' : w.includes('郑') ? 'zhengguifei' : w.includes('沈') ? 'shensishi' : w.includes('卢夫人') ? 'lufuren' : w.includes('何') ? 'hepo' : 'lujiuniang';
       const cId = opt.charId || inferChar(opt.who);
-      const headKey = (opt.who && opt.who.includes('卢夫人')) ? 'hepo' : cId;
-      const headCfg = opt.head || (typeof CHARACTERS !== 'undefined' && CHARACTERS[headKey]?.head) || { img: 'head_a.png', whorl: [50, 48] };
+      const headKey = (opt.who && opt.who.includes('卢夫人')) ? 'lufuren' : cId;
+      const headCfg = opt.head || (typeof CHARACTERS !== 'undefined' && CHARACTERS[headKey]?.head) || { img: 'head_lujiuniang.png', whorl: [43.1, 37.1] };
       const [wx, wy] = headCfg.whorl || [50, 48];
 
-      // ── 头顶俯视：按人物 head 配置居中对齐发旋 (whorl%)；殷照为长发双旋（head_c），cx=825 避开左侧读旋拼贴与右侧卦笺 ──
-      const cx = 825, cy = 515, R = 310;
-      const imgW = 1220, imgH = Math.round(1220 * 768 / 1376);
+      // ── 头顶俯视：按人物 head 配置居中对齐发旋 (whorl%)；郑贵妃/何婆底边由底部实底卦爻带遮盖防露直边 ──
+      const cx = 825, cy = 515 + (headCfg.cyOff || 0), R = 310;
+      const scale = headCfg.scale || 1;
+      const imgW = Math.round(1220 * scale), imgH = Math.round(imgW * 768 / 1376);
       const imgX = Math.round(cx - imgW * wx / 100), imgY = Math.round(cy - imgH * wy / 100);
       const w2 = headCfg.whorl2 ? { x: Math.round(imgX + imgW * headCfg.whorl2[0] / 100), y: Math.round(imgY + imgH * headCfg.whorl2[1] / 100) } : null;
-      const dir = opt.spin === 'ni' ? -1 : 1;
+      const spinDir = opt.spin || headCfg.spin || 'shun';
+      const dir = spinDir === 'ni' ? -1 : 1;
       const K = 1.5, Q = 0.85;
       const polar = p => { const dx = p.x - cx, dy = p.y - cy; return { r: Math.hypot(dx, dy), a: Math.atan2(dy, dx) }; };
       function flowCos(p, mx, my) {
@@ -180,7 +182,7 @@ const Mini = (() => {
         const fx = ux - k * uy, fy = uy + k * ux, fl = Math.hypot(fx, fy);
         return (mx * fx + my * fy) / (fl * (Math.hypot(mx, my) || 1));
       }
-      // 底层细星轨装饰 + 俯视头发图 + 发旋星标（双旋加第二旋星标） + 底部卦爻带
+      // 底层细星轨装饰 + 俯视头发图 + 发旋星标（双旋加第二旋星标） + 实底不透底垫与底部卦爻带
       [130, 225, 310].forEach((r, k) => E('circle', { cx, cy, r, class: k === 1 ? 'orbit comb-orbit-inner' : 'orbit comb-orbit' }, svg));
       E('ellipse', { cx, cy, rx: 390, ry: 210, transform: `rotate(-18 ${cx} ${cy})`, class: 'orbit comb-orbit' }, svg);
       E('image', { href: 'assets/ui/heads/' + headCfg.img, x: imgX, y: imgY, width: imgW, height: imgH, class: 'head-img' }, svg);
@@ -189,6 +191,7 @@ const Mini = (() => {
         E('circle', { cx: w2.x, cy: w2.y, r: 88, class: 'orbit comb-orbit' }, svg);
         Decor.star(svg, w2.x, w2.y, 11);
       }
+      E('rect', { x: 288, y: 965, width: 1344, height: 62, fill: '#f3f1ee' }, svg);
       Decor.hexBand(svg, 965, 62, 288);
 
       const SECT = 8, combed = new Array(SECT).fill(0), knots = [];

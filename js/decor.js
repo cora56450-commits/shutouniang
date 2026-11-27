@@ -30,9 +30,9 @@ const Decor = (() => {
     el('image', { href: `assets/ui/parts/${img}`, x: -r, y: -r, width: r * 2, height: r * 2, class: cls }, g);
     return g;
   }
-  function hexBand(p, y, h, x0) {
-    // 卦爻带：占画面宽度 70%，按 hexband.png (671×90) 原比例平铺，不拉伸变形
-    const bandW = Math.round(1920 * 0.7);
+  function hexBand(p, y, h, x0, maxW) {
+    // 卦爻带：占画面宽度 70%（或指定 maxW），按 hexband.png (671×90) 原比例平铺，不拉伸变形
+    const bandW = maxW || Math.round(1920 * 0.7);
     if (x0 == null) x0 = Math.round((1920 - bandW) / 2);
     const clipId = 'hx_' + Math.round(y) + '_' + Math.round(x0);
     const defs = el('defs', {}, p);
@@ -100,8 +100,8 @@ const Decor = (() => {
       el('image', { href: 'assets/ui/parts/sil_hairpin.png', x: 0, y: -110, width: 390, height: 215, transform: isTitle ? 'translate(810,820) rotate(-8)' : 'translate(1350,790) rotate(-12)', opacity: .92 }, back);
       el('image', { href: 'assets/ui/parts/sil_comb.png', x: 0, y: 0, width: 180, height: 170, transform: isTitle ? 'translate(295,745) rotate(-12)' : 'translate(1545,325) rotate(14)', opacity: .94 }, back);
     }
-    // 卦爻带（标题页靠中左摆，避开左侧竖排碎句和右侧标题）
-    hexBand(back, 560, 66, isTitle ? 160 : null);
+    // 卦爻带（标题页靠中左摆，避开左侧竖排碎句和右侧书法 Logo）
+    hexBand(back, 560, 66, isTitle ? 140 : null, isTitle ? 1160 : null);
     // 星轨：横穿全屏
     orbit(back, 960, 520, 1150, 260, -8, 'orbit', 3);
     orbit(back, 980, 560, 900, 420, 14, 'orbit dashed', 2);

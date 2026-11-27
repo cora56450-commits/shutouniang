@@ -111,7 +111,7 @@ const Screens = (() => {
     Engine.applyStageMode('poster');
     Decor.render($('#decor'), $('#decor-front'), { mode: 'poster', titleLayout: true, seed: 3, verse: '发有旋　旋有星' });
     const el = scr('title'); el.innerHTML = ''; el.classList.remove('hidden');
-    el.insertAdjacentHTML('beforeend', `<div class="title-name">标题待定</div><div class="title-sub">Working Title · 唐风宫廷解谜</div>`);
+    el.insertAdjacentHTML('beforeend', `<div class="title-veil" aria-hidden="true"></div><img class="title-logo" src="assets/ui/logo_title.png" alt="结发受长生">`);
     const m = document.createElement('div'); m.className = 'title-menu';
     const items = [['开始', () => wipe(() => naming(title))]];
     if (Engine.hasSave()) items.push(['继续', () => wipe(() => { hideAll(); Engine.loadSlot(Engine.lastSlot()); })]);
