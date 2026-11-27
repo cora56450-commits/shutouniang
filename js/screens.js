@@ -400,16 +400,15 @@ const Screens = (() => {
     E('circle', { cx: dx, cy: dy, r: 10, class: 'dot' }, s);
     const lbl = E('text', { x: dx + 18, y: dy - 12, style: 'font-size:20px;fill:var(--wine);letter-spacing:3px;font-weight:600' }, s); lbl.textContent = '缘 ' + v;
 
-    // 右侧对角酒红发簪剪影，把「判词」填进发簪里
-    const pinG = E('g', { transform: 'translate(1730,220) rotate(18)' }, s);
+    // 右侧微斜酒红发簪剪影，把「判词」单列竖排填进发簪里（微倾 7° 兼顾斜姿与标点不拆列）
+    const pinG = E('g', { transform: 'translate(1730,220) rotate(7)' }, s);
     E('path', { d: 'M-22,20 C-58,-18 -40,-76 0,-78 C40,-76 58,-18 22,20 L26,560 L6,580 L0,560 L-6,580 L-26,560 Z', fill: 'var(--wine)' }, pinG);
     E('circle', { cx: -28, cy: -36, r: 22, fill: 'var(--wine)' }, pinG);
     E('circle', { cx: 28, cy: -36, r: 22, fill: 'var(--wine)' }, pinG);
-    const verseChars = [...(c.verse || '')];
-    verseChars.forEach((ch, idx) => {
-      const vt = E('text', { x: 0, y: 38 + idx * 32, 'text-anchor': 'middle', style: 'font-size:22px;fill:rgba(255,255,255,.92);letter-spacing:2px' }, pinG);
-      vt.textContent = ch;
-    });
+    const vLen = [...(c.verse || '')].length;
+    const vFs = vLen > 14 ? 20 : 22, vLs = vLen > 14 ? 3 : 5;
+    const vt = E('text', { x: 0, y: 24, 'text-anchor': 'start', style: `writing-mode:vertical-rl;font-size:${vFs}px;fill:rgba(255,255,255,.92);letter-spacing:${vLs}px;white-space:nowrap` }, pinG);
+    vt.textContent = c.verse || '';
 
     // 底部卦爻带
     Decor.hexBand(s, 965, 62, 620);
@@ -482,7 +481,7 @@ const Screens = (() => {
           const txt = (typeof GUA_TEXT !== 'undefined' && GUA_TEXT[g.gua]) || '（卦辞待补）';
           return `<div class="note-gua">
             <div class="ng-no">第 ${i + 1} 卦</div>
-            <div class="ng-name">${g.gua}<span>${g.upper}上${g.lower}下${g.bian && g.bian !== g.gua ? ` · 变${g.bian}` : ''}</span></div>
+            <div class="ng-name"><b>${g.gua}</b><span>${g.upper}上${g.lower}下${g.bian && g.bian !== g.gua ? ` · 变${g.bian}` : ''}</span></div>
             <div class="ng-txt">${txt}</div>
           </div>`;
         }).join('')}</div>`;
@@ -502,7 +501,7 @@ const Screens = (() => {
           <p>一个头 = 发髻（谁）＋ 簪位与支数（何时）＋ 簪材（何事）＋ 花钿（轻重）＋ 步摇（要不要回话）。同一样东西对上三次，就能确认。</p></div></div>
         <div class="note-grid">${rows.map((r, i) => `<div class="note-gua">
           <div class="ng-no">样本 ${i + 1}</div>
-          <div class="ng-name">${r.hair}<span>${r.pos} · ${r.pin} · ${r.dian} · 步摇${r.yao}</span></div>
+          <div class="ng-name"><b>${r.hair}</b><span>${r.pos} · ${r.pin} · ${r.dian} · 步摇${r.yao}</span></div>
           <div class="ng-txt">之后：${r.after}</div></div>`).join('')}</div>
         ${hints.length ? `<div class="note-stat"><img class="note-stat-star" src="assets/ui/parts/star_red.png" alt=""><span>${hints.join('<br>')}</span></div>` : ''}`;
     } else {
@@ -518,7 +517,7 @@ const Screens = (() => {
           return `<div class="note-star">
             <svg viewBox="-1.15 -1.15 2.3 2.3">${lines}${pts}</svg>
             <div>
-              <div class="ns-name">${x.name}<span>${x.sx}</span></div>
+              <div class="ns-name"><b>${x.name}</b><span>${x.sx}</span></div>
               <div class="ns-txt">${x.note}</div>
             </div>
           </div>`;

@@ -38,12 +38,23 @@ const Chat = (() => {
     const nick = name && pl?.nick && pl.nick !== '阿姐' ? pl.nick : '';
     return { name, nick };
   }
-  // 角色的「迷雾」提示：CHARACTERS[id].chatPrompt 可以是字符串，或按章节名取值的对象（{ '第二章 · 入宫': '…', default: '…' }）
+  // 角色的「迷雾」提示：从当前行 st.i 往回找最近一个带「第X章 / 终章」前缀的 card 行，序章回退「第一章」
+  function chapterKeyOf(st) {
+    const lines = (typeof SCRIPT !== 'undefined' && Array.isArray(SCRIPT.lines)) ? SCRIPT.lines : [];
+    const idx = Math.min(lines.length, Math.max(0, st?.i ?? 0));
+    for (let k = idx - 1; k >= 0; k--) {
+      const d = lines[k]?.day;
+      if (!d) continue;
+      const m = String(d).match(/^(第[一二三四五六七八九十]+章|终章)/);
+      if (m) return m[1];
+    }
+    return '第一章';
+  }
   function chatPromptOf(c, st) {
     const cp = c.chatPrompt;
     if (!cp) return '';
     if (typeof cp === 'string') return cp;
-    return cp[st?.chapter] || cp.default || '';
+    return cp[chapterKeyOf(st)] || cp.default || '';
   }
   function buildSystemPrompt(id) {
     const c = CHARACTERS[id];
@@ -112,7 +123,7 @@ const Chat = (() => {
     }
 
     try {
-      const data = await callChatAPI(cfg, [{ role: 'system', content: buildSystemPrompt(id) }, ...hist.slice(-12)]);
+      const data = await callChatAPI(cfg, [{ role: 'system', content: buildSystemPrompt(id) }, ...hist.slice(-12)], { max_tokens: 300 });
       const reply = data?.choices?.[0]?.message?.content?.trim() || '（对方沉默未语。）';
       hist.push({ role: 'assistant', content: reply });
       return { text: reply, placeholder: false };

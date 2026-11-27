@@ -3,9 +3,10 @@
 // 剧本里 { show:'cuixuan', sprite:'gentle' } 切换。pronoun 用于「与他/她说话」
 const CHARACTERS = {
   stranger: { name: '白衣人', en: '???', title: '', sprites: { default: 'shadow_stranger.png' }, bond: '', info: '', verse: '', hidden: true },
-  xiaolu: { gender: 'm', name: '灵台郎 · 陆澄', en: '', title: '', sprites: {}, bond: '', info: '', verse: '', hidden: true },
-  zhangjian: { gender: 'm', name: '张监', en: '', title: '', sprites: {}, bond: '', info: '', verse: '', hidden: true },
-  cheng: { gender: 'm', name: '程内侍', en: '', title: '', sprites: {}, bond: '', info: '', verse: '', hidden: true },
+  xiaolu: { gender: 'm', name: '灵台郎 · 陆澄', en: '', title: '', sprites: { default: 'npc_lucheng.png' }, bond: '', info: '', verse: '', hidden: true },
+  zhangjian: { gender: 'm', name: '张监', en: '', title: '', sprites: { default: 'npc_zhangjian.png' }, bond: '', info: '', verse: '', hidden: true },
+  cheng: { gender: 'm', name: '程内侍', en: '', title: '', sprites: { default: 'npc_chengneishi.png' }, bond: '', info: '', verse: '', hidden: true },
+  lufuren: { name: '卢夫人', en: 'Lady Lu', pronoun: '她', title: '范阳卢氏主母', head: { img: 'head_a.png', whorl: [50, 48] }, sprites: { default: 'npc_lufuren.png' }, bond: '', info: '', verse: '', hidden: true },
   maid: { name: '小婢女', en: '', title: '', sprites: { default: 'shadow_maid.png' }, bond: '', info: '', verse: '', hidden: true },
   hepo: {
     name: '何婆', en: 'He Po', pronoun: '她', title: '师父 · 京城梳头行行首',
@@ -31,7 +32,7 @@ const CHARACTERS = {
   },
   yinzhao: { gender: 'm',
     name: '殷照', en: 'Yin Zhao', pronoun: '他', title: '七皇子 · 字明远',
-    head: { img: 'head_c.png', whorl: [44.3, 45.8], whorl2: [59.5, 56.3] },
+    head: { img: 'head_c.png', whorl: [44.2, 45.9], whorl2: [59.6, 56.4] },
     sprites: {
       default: 'yinzhao_xiaofu.png',
       empty: { face: 'yinzhao_empty_face.png', base: 'default' },     // 空（不笑的时候）

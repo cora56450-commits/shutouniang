@@ -40,7 +40,7 @@ const Mini = (() => {
         `<div class="scr-bg profile-band divine-band" style="background-image:url(assets/bg/observatory_night.jpg)"></div>
          <div class="divine-veil" aria-hidden="true"></div>
          <h2 class="split-h2">起<b>卦</b></h2><div class="script-title">Divination</div>
-         <div class="plate"><div class="coins"></div><div class="throw-sum"></div></div>
+         <div class="plate"><div class="coins"></div></div><div class="throw-sum"></div>
          <div class="gua-slip">
            <div class="gua-scroll-inner">
              <div class="gua-hint">六爻自下而上</div>
@@ -61,7 +61,7 @@ const Mini = (() => {
       Decor.hexBand(svg, 965, 62, 288);
       slip('三枚开元通宝，掷六次。<br>有字一面记二，背面记三。<br>三枚相加：<b>六</b>老阴、<b>七</b>少阳、<b>八</b>少阴、<b>九</b>老阳。<br>六与九是<b>动爻</b>，会变。<br>爻从下往上排。', '掷钱');
       const coins = el.querySelector('.coins'), linesEl = el.querySelector('.gua-lines'), sumEl = el.querySelector('.throw-sum');
-      for (let i = 0; i < 3; i++) coins.insertAdjacentHTML('beforeend', '<div class="coin"><span>開元</span></div>');
+      for (let i = 0; i < 3; i++) coins.insertAdjacentHTML('beforeend', '<div class="coin"><span class="coin-l">開</span><span class="coin-r">元</span></div>');
       const sums = [];
       const b = btn('掷钱', toss); el.appendChild(b);
       function toss() {
@@ -72,7 +72,7 @@ const Mini = (() => {
         else faces = [0, 0, 0].map(() => Math.random() < .5 ? 2 : 3);
         [...coins.children].forEach((c, i) => {
           c.classList.remove('flip'); void c.offsetWidth; c.classList.add('flip');
-          setTimeout(() => { c.classList.toggle('back', faces[i] === 3); c.querySelector('span').textContent = faces[i] === 2 ? '開元' : ''; }, 350);
+          setTimeout(() => { c.classList.toggle('back', faces[i] === 3); }, 350);
         });
         setTimeout(() => {
           const s = faces.reduce((a, c) => a + c, 0); sums.push(s);

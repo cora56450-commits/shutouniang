@@ -3,10 +3,14 @@ if (window.gsap && !(window.matchMedia && window.matchMedia('(prefers-reduced-mo
   document.documentElement.classList.add('gsap');
 }
 function fit() {
-  const s = Math.min(innerWidth / 1920, innerHeight / 1080);
+  const w = document.documentElement.clientWidth || innerWidth;
+  const h = document.documentElement.clientHeight || innerHeight;
+  const s = Math.min(w / 1920, h / 1080);
   $('#stage').style.transform = `translate(-50%,-50%) scale(${s})`;
 }
-addEventListener('resize', fit); fit();
+addEventListener('resize', fit);
+if (window.visualViewport) visualViewport.addEventListener('resize', fit);
+fit();
 $('#dialogue').addEventListener('click', () => Engine.advance());
 $('#char-layer').parentElement.addEventListener('click', e => {
   if (e.target.closest('.screen,#controls,.choice,#dialogue')) return;

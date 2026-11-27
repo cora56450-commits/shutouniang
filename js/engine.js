@@ -218,6 +218,16 @@ const Engine = (() => {
     $('#char-layer').appendChild(w); return w;
   }
   function retire(w, ms = 450) { w.dataset.id += '__old'; w.classList.add('leave'); setTimeout(() => w.remove(), ms); }
+  function clearAutoChars() {
+    let changed = false;
+    for (const id of Object.keys(S.stage)) {
+      if (!S.stage[id]?._auto) continue;
+      delete S.stage[id];
+      const w = charEl(id); if (w) retire(w);
+      changed = true;
+    }
+    if (changed) layoutChars();
+  }
   // 换差分：同一张底图只淡入脸部补丁，绝不整张重载
   function changeSprite(id, key) {
     const w = charEl(id); if (!w) return;
@@ -361,8 +371,8 @@ const Engine = (() => {
       if (l.label) continue;
       if (l.decor) { setDecor(l.decor); continue; }
       if ('zoom' in l) { setZoom(l.zoom); continue; }
-      if ('bg' in l) { setBg(l.bg, fill(l.verse)); continue; }
-      if ('cg' in l) { setCg(l.cg); continue; }
+      if ('bg' in l) { clearAutoChars(); setBg(l.bg, fill(l.verse)); continue; }
+      if ('cg' in l) { if (l.cg) clearAutoChars(); setCg(l.cg); continue; }
       if (l.show) {
         const prev = S.stage[l.show], c = { sprite: l.sprite || 'default', pos: l.pos || (prev ? prev.pos : 'right') };
         S.stage[l.show] = c;
@@ -376,7 +386,8 @@ const Engine = (() => {
       if (l.hide) {
         delete S.stage[l.hide];
         const w = charEl(l.hide); if (w) retire(w);
-        layoutChars();
+        if (!Object.values(S.stage).some(c => c && !c._auto)) clearAutoChars();
+        else layoutChars();
         const rem = Object.values(S.stage);
         updateParallax(rem.length ? rem[rem.length - 1].pos : null);
         continue;
@@ -386,17 +397,21 @@ const Engine = (() => {
       if (l.goto && !l.if) { S.i = labels[l.goto]; continue; }
       if (l.if) { if (cond(l.if)) S.i = labels[l.goto]; continue; }
       if (l.ending) { const e = load('endings') || []; if (!e.includes(l.ending)) { e.push(l.ending); store('endings', e); } Screens.toast('星盘 · 点亮「' + l.ending + '」'); continue; }
-      if (l.end) { stopAuto(); Screens.toast('试玩结束'); setTimeout(() => Screens.title(), 1200); return; }
+      if (l.end) { clearAutoChars(); stopAuto(); Screens.toast('试玩结束'); setTimeout(() => Screens.title(), 1200); return; }
       if (l.tip) { if (canShowTip(l.tip)) { showTip(l.tip, step); return; } continue; }
       if (l.intro) { showIntro(l.intro); return; }
-      if (l.map) { showMapSelect(l.map, l); return; }
-      if (l.card) { showCard(l); return; }
-      if (l.mini) { runMini(l); return; }
+      if (l.map) { clearAutoChars(); showMapSelect(l.map, l); return; }
+      if (l.card) { clearAutoChars(); showCard(l); return; }
+      if (l.mini) { clearAutoChars(); runMini(l); return; }
       if (l.choice) { showChoices(l.choice); return; }
       if ('text' in l) { say(l.say, fill(l.text)); return; }
     }
   }
   function say(who, text) {
+    if (!S.cg && who && who !== 'player' && who !== 'me' && !S.stage[who] && CHARACTERS[who]?.hidden && CHARACTERS[who]?.sprites?.default) {
+      S.stage[who] = { sprite: 'default', pos: 'left', _auto: true };
+      enterChar(who);
+    }
     const d = $('#dialogue'); d.classList.remove('hidden');
     const sp = $('#speaker');
     const name = (who === 'player' || who === 'me') ? (S.player?.name || '无名') : (who ? CHARACTERS[who].name : '');
@@ -423,7 +438,7 @@ const Engine = (() => {
   // 挂轴主标题：「第X章 · 章名」拆成两列（右小左大），其余保持一列；都不折行
   function cardTitleHTML(t) {
     const m = String(t).match(/^(\S*章)\s*·\s*(.+)$/);
-    return m ? `<span class="card-t-pre">${m[1]}</span><br>${m[2]}` : t;
+    return m ? `<span class="card-t-pre">${m[1]}</span><span class="card-t-main">${m[2]}</span>` : t;
   }
   // 单列仍比挂轴可用高度长时按比例缩小字号，避免一个字单独成列或出界
   function fitCardTitle(c) {

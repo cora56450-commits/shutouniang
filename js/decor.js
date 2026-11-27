@@ -48,13 +48,18 @@ const Decor = (() => {
   function ringText(p, cx, cy, r, text, id) {
     const g = el('g', { class: 'spin', style: 'animation-duration:90s' }, p);
     el('circle', { cx, cy, r: r - 14, class: 'orbit' }, g);
-    el('path', { id, d: `M${cx - r},${cy} a${r},${r} 0 1,1 ${2 * r},0 a${r},${r} 0 1,1 ${-2 * r},0`, fill: 'none' }, g);
-    // 文字均匀铺满整圈（首尾相接），不会有最后一个字孤零零挂在弧尾。
-    // Chrome 不支持 textPath 的 textLength，这里按周长直接算字距（.ring-text 字号 15px）
-    const n = [...text].length, gap = Math.max(2, (2 * Math.PI * r - n * 15) / n);
-    const t = el('text', { class: 'ring-text', style: `letter-spacing:${gap.toFixed(2)}px` }, g);
+    const n = [...text].length;
+    // 偶数个非空白字对称落于圆环左右半弧，保证任意缩放下末行/末列不会只落单字
+    const a0 = -Math.PI / 2 + Math.PI / Math.max(2, n), sx = cx + r * Math.cos(a0), sy = cy + r * Math.sin(a0);
+    const dx = -2 * r * Math.cos(a0), dy = -2 * r * Math.sin(a0);
+    el('path', { id, d: `M${sx.toFixed(1)},${sy.toFixed(1)} a${r},${r} 0 1,1 ${dx.toFixed(1)},${dy.toFixed(1)} a${r},${r} 0 1,1 ${(-dx).toFixed(1)},${(-dy).toFixed(1)}`, fill: 'none' }, g);
+    // 文字均匀铺满整圈（首尾相接）：先以 0 字距实测排版宽，再按圆周长精确均分字距
+    const t = el('text', { class: 'ring-text', style: 'letter-spacing:0px' }, g);
     const tp = el('textPath', { href: `#${id}` }, t);
     tp.textContent = text;
+    const rawW = (typeof t.getComputedTextLength === 'function' ? t.getComputedTextLength() : 0) || n * 14;
+    const gap = Math.max(2, (2 * Math.PI * r - rawW) / n);
+    t.setAttribute('style', `letter-spacing:${gap.toFixed(2)}px`);
   }
   function orbit(p, cx, cy, rx, ry, rot, cls = 'orbit', dots = 2) {
     el('ellipse', { cx, cy, rx, ry, transform: `rotate(${rot} ${cx} ${cy})`, class: cls }, p);
@@ -103,7 +108,7 @@ const Decor = (() => {
     orbit(back, 700, 380, 620, 180, -22, 'orbit', 2);
     orbit(back, 1300, 640, 700, 300, 26, 'orbit light', 1);
     // 左上：沿圆排字（非标题页稍微右移避开左上竖排 HUD 日期）
-    ringText(back, isTitle ? 200 : 265, 195, 118, '天垂象见吉凶　圣人象之　发有旋　旋有星　星有归处　', 'ring' + (opt.seed || 7));
+    ringText(back, isTitle ? 200 : 265, 195, 118, '✦天垂象·见吉凶·圣人象之✦发有旋·旋有星·星有归处', 'ring' + (opt.seed || 7));
     // 竖排碎句（标题页下移避开深灰横带，避免压字）
     const vt = el('text', { x: isTitle ? 96 : 1840, y: isTitle ? 660 : 640, class: 'vtext' }, back);
     vt.textContent = opt.verse || '一缕青丝　一宿星';
