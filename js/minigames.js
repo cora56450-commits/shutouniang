@@ -1,7 +1,16 @@
-// 玩法：起卦（六爻）与梳头（观发 → 通发 → [读旋] → 盘髻 → 收发）
+// 玩法：起卦（六爻）、梳头（观发 → 通发 → [读旋] → 盘髻 → 收发）与结发
 // 每个玩法返回 Promise，结束时把结果交回剧情引擎
 const Mini = (() => {
   const E = Decor.el;
+  // 各头顶图 64×36 内缩不透明像素掩码（离线 file:// 安全，确保打结点与星位严格落于发丝轮廓内）
+  const HEAD_MASKS = {
+    'head_zheng.png': ['0000000000000000','0000000000000000','0000000000000000','0000000000000000','0000000000000000','00000007e0000000','0000001ff8000000','0000003ffc000000','0000007ffe000000','000000ffff000000','000007ffffc00000','000007ffffe00000','000003ffffe00000','000001fffff00000','000003fffff80000','000007fffffe0000','00001ffffffc0000','00003ffffffe0000','00001ffffffe0000','00001ffffffe0000','00000ffffffe0000','00000fffffff0000','00001fffffffc900','00003ffffffcc000','0000fffffff80000','0007fffffffc0000','003fff7fffbc0000','00ffee3fff180000','01c0047fff080000','0300007f7e040000','000000fe36020000','000001fc22030000','000003fc22018000','000007f842018000','000007f84601c000','0000000000000000'],
+    'head_hepo.png': ['0000000000000000','0000000000000000','0000000000000000','0000000000000000','0000000c04000000','0000000c06000000','0000001e0c000000','0000001e08000000','0000000e00000000','0000008f40000000','000031c7e0880000','000031eff0080000','000073fffd9c0000','0003e1ffff8e4000','000240ffff0c4000','0000207fff9c2000','000060fffffc6000','0001c1fffff84000','0010e8fffffc2000','0019fdffffde7800','0001feffff8e1800','0000fc7fffc40000','0000787ffeee1000','000018d7fc786000','000c0d03ec70e000','001c0e01c670f000','00181e008221f800','00000c408210f000','000100400319e000','000008c0030f8000','00000000579f0000','000000000fff0000','000020000a7e0000','0000000000380000','0000000000000000','0000000000000000'],
+    'head_lujiuniang.png': ['0000000000000000','0000000000000000','0000000000000000','0000000000000000','0000000000000000','00000007c0000000','0000000ff0000000','0000001ff8000000','0000003ffc000000','0000003ffc000000','0000007ffe000000','0000007ff6000000','0000007fe2000000','0000007fe2000000','0000007ff6000000','0000007ffe000000','0000007ffe000000','0000007ffe000000','0000007ffe000000','0000007ffc000000','0000007ffe000000','0000007ffe000000','0000007ffe000000','0000007ffe000000','0000003ffc000000','0000003ffc000000','0000001ffc000000','0000000ff8000000','0000000ff0000000','00000003d0000000','0000000180000000','0000000180000000','0000000100000000','0000000000000000','0000000000000000','0000000000000000'],
+    'head_shen.png': ['0000000000000000','0000000000000000','0000000000000000','0000000000000000','0000000000000000','00000007e0000000','00000008f0000000','0000001018000000','000000080c000000','0000000f0c000000','0000001f86000000','0000000f86000000','00000007ce000000','00000003df000000','000000078f000000','0000012f9f000000','0000011f0f000000','000001921f800000','000003803fc00000','000007d07fe00000','00000ffefff00000','00001ffffff80000','00000ffffff80000','00000dfffff80000','000008fffff00000','000008fffff00000','00000dfffbf00000','000007fff1b00000','000003fff1000000','000003bfe8000000','0000000fc0000000','00000007c0000000','0000000300000000','0000000000000000','0000000000000000','0000000000000000'],
+    'head_lufuren.png': ['0000000000000000','0000000000000000','0000000000000000','0000000000000000','0000000000000000','00000007c0000000','0000000ff0000000','0000001ffc000000','0000007ffe000000','000001ffff800000','000f8fffffe00000','003ffffffff80000','007ffffffff00000','007ffffffff80000','007ffff3fffc7800','007fffe1fffffe00','00ffffe1fffffc00','01fffff3fffffc00','007ffffffffffe00','003ffffffffffe00','003ffffffffffe00','003fffffffffff00','007fffffffffff80','00ffffffffffff00','01fffffffffffd80','03fffffffffff880','03fffffffffff8c0','03fffffe7ffff820','041feffc3ffff800','000fc7fc3fbffc00','000f07e01f1ffe00','00000e0005870e00','0000000000000000','0000000000000000','0000000000000000','0000000000000000'],
+    'head_c.png': ['0000000000000000','0000000000000000','0000000000000000','0000000000000000','0000000000000000','0000000ff0000000','0000003ffc000000','000000ffff000000','000003ffffe01000','000007fffff8c000','00000ffffffc0000','00001ffffff80000','00003ffffff00000','00003ffffff00000','00007ffffff80000','0001ffffeffc0000','03ffffffc7ff8780','07ffffffeffffff0','01fffffffffffff0','00ffffbfffffff08','007fff1ffffffc00','003fffbffffff800','007ffffffffff000','003fffffffffe000','000fffffffffc000','0007ffffffffe000','0003fffffffff400','0003ffffffff8000','0001ffffffff0000','00007ffefffe0000','00001ffc3ff00000','000007f00f800000','0000008000000000','0000000000000000','0000000000000000','0000000000000000'],
+  };
   let root, hudWasHidden = false;
   function open(cls) {
     root = document.getElementById('minigame');
@@ -99,7 +108,8 @@ const Mini = (() => {
           `<div class="gua-main-row"><span>本卦</span><b>${h1.name}</b></div>` +
           `<small>${h1.upper}上 ${h1.lower}下</small>` +
           (moving ? `<div class="gua-bian-row"><span>变卦</span><b class="faint">${h2.name}</b></div>` : '');
-        slip(`<b>本卦 ${h1.name}</b>：${guaText}<br><br><b>外卦 ${h1.upper}</b>：今天的机缘在哪里<br>${TRIGRAM_INFO[h1.upper]}<br><br><b>内卦 ${h1.lower}</b>：今天你的状态<br>${TRIGRAM_INFO[h1.lower]}<br><br>把卦抄在卦笺上，托人送去司天台。`, '卦象');
+        const innerDesc = (typeof TRIGRAM_VIRTUE !== 'undefined' && TRIGRAM_VIRTUE[h1.lower]) || TRIGRAM_INFO[h1.lower];
+        slip(`<b>本卦 ${h1.name}</b>：${guaText}<br><br><b>外卦 ${h1.upper}</b>：今天的机缘在哪里<br>${TRIGRAM_INFO[h1.upper]}<br><br><b>内卦 ${h1.lower}</b>：今天你的状态<br>${innerDesc}<br><br>把卦抄在卦笺上，托人送去司天台。`, '卦象');
         el.appendChild(btn('抄下这一卦', () => { close(); done({ gua: h1.name, upper: h1.upper, lower: h1.lower, bian: h2.name }); }));
       }
     });
@@ -186,19 +196,33 @@ const Mini = (() => {
       [130, 225, 310].forEach((r, k) => E('circle', { cx, cy, r, class: k === 1 ? 'orbit comb-orbit-inner' : 'orbit comb-orbit' }, svg));
       E('ellipse', { cx, cy, rx: 390, ry: 210, transform: `rotate(-18 ${cx} ${cy})`, class: 'orbit comb-orbit' }, svg);
       E('image', { href: 'assets/ui/heads/' + headCfg.img, x: imgX, y: imgY, width: imgW, height: imgH, class: 'head-img' }, svg);
-      Decor.star(svg, cx, cy, 13);
+      const whorlG = E('g', { class: 'whorl-mark' }, svg);
+      Decor.star(whorlG, cx, cy, 13);
       if (w2) {
-        E('circle', { cx: w2.x, cy: w2.y, r: 88, class: 'orbit comb-orbit' }, svg);
-        Decor.star(svg, w2.x, w2.y, 11);
+        E('circle', { cx: w2.x, cy: w2.y, r: 88, class: 'orbit comb-orbit' }, whorlG);
+        Decor.star(whorlG, w2.x, w2.y, 11);
       }
       E('rect', { x: 288, y: 965, width: 1344, height: 62, fill: '#f3f1ee' }, svg);
       Decor.hexBand(svg, 965, 62, 288);
+
+      const headMask = HEAD_MASKS[headCfg.img] || null;
+      const inHair = (px, py) => {
+        if (!headMask) return true;
+        const u = (px - imgX) / imgW, v = (py - imgY) / imgH;
+        if (u <= 0 || u >= 1 || v <= 0 || v >= 1) return false;
+        const gx = Math.min(63, Math.max(0, Math.floor(u * 64)));
+        const gy = Math.min(35, Math.max(0, Math.floor(v * 36)));
+        const row = headMask[gy];
+        if (!row) return false;
+        const word = parseInt(gx < 32 ? row.slice(8, 16) : row.slice(0, 8), 16);
+        return ((word >>> (gx & 31)) & 1) === 1;
+      };
 
       const SECT = 8, combed = new Array(SECT).fill(0), knots = [];
       const secOf = p => { const { r, a } = polar(p); const a0 = a - dir * K * Math.pow(Math.min(r, R) / R, Q); return Math.floor(((a0 % (Math.PI * 2)) + Math.PI * 2) % (Math.PI * 2) / (Math.PI * 2) * SECT); };
       function smoothAt() {}
       function roughAt() {}
-      // 打结处（按人物和梳头次数确定性随机生成 2–4 个，避开发旋 60px）
+      // 打结处（按人物和梳头次数确定性随机生成 2–4 个，避开发旋 64px 且严格落于不透明发丝内）
       const knotG = E('g', {}, svg);
       const vars = typeof Engine !== 'undefined' ? Engine.state()?.vars : null;
       const combIdx = vars ? (vars['comb_n_' + cId] = (vars['comb_n_' + cId] || 0) + 1) : 1;
@@ -206,18 +230,32 @@ const Mini = (() => {
       let h = 2166136261;
       for (let i = 0; i < seedStr.length; i++) { h ^= seedStr.charCodeAt(i); h = Math.imul(h, 16777619); }
       const rnd = () => { h = (h + 0x6D2B79F5) | 0; let t = Math.imul(h ^ (h >>> 15), 1 | h); t = (t + Math.imul(t ^ (t >>> 7), 61 | t)) ^ t; return ((t ^ (t >>> 14)) >>> 0) / 4294967296; };
+      const validKnot = (tx, ty) => Math.hypot(tx - cx, ty - cy) >= 64 && (!w2 || Math.hypot(tx - w2.x, ty - w2.y) >= 64) && knots.every(pt => Math.hypot(tx - pt.x, ty - pt.y) >= 92) && ty < 935 && inHair(tx, ty);
+      const maskCells = [];
+      if (headMask) {
+        for (let gy = 0; gy < 36; gy++) {
+          const row = headMask[gy], lo = parseInt(row.slice(8, 16), 16), hi = parseInt(row.slice(0, 8), 16);
+          for (let gx = 0; gx < 64; gx++) {
+            if (((gx < 32 ? (lo >>> gx) : (hi >>> (gx - 32))) & 1) === 1) {
+              maskCells.push([Math.round(imgX + (gx + 0.5) / 64 * imgW), Math.round(imgY + (gy + 0.5) / 36 * imgH)]);
+            }
+          }
+        }
+      }
       const knotCount = 2 + Math.floor(rnd() * 3);
       for (let k = 0; k < knotCount; k++) {
-        let x = cx + 160, y = cy;
-        for (let tries = 0; tries < 40; tries++) {
-          const a = (k / knotCount + (rnd() - 0.5) * 0.22) * Math.PI * 2 + rnd() * 0.4;
-          const r = R * (0.34 + rnd() * 0.50);
+        let x = null, y = null;
+        for (let tries = 0; tries < 90; tries++) {
+          const a = (k / knotCount + (rnd() - 0.5) * 0.45) * Math.PI * 2 + rnd() * 0.6;
+          const r = R * (0.28 + rnd() * 0.64);
           const tx = Math.round(cx + r * Math.cos(a)), ty = Math.round(cy + r * Math.sin(a));
-          const farW1 = Math.hypot(tx - cx, ty - cy) >= 64;
-          const farW2 = !w2 || Math.hypot(tx - w2.x, ty - w2.y) >= 64;
-          const farKnots = knots.every(pt => Math.hypot(tx - pt.x, ty - pt.y) >= 92);
-          if (farW1 && farW2 && farKnots) { x = tx; y = ty; break; }
+          if (validKnot(tx, ty)) { x = tx; y = ty; break; }
         }
+        if (x == null && maskCells.length) {
+          const cands = maskCells.filter(([tx, ty]) => validKnot(tx, ty));
+          if (cands.length) { const pick = cands[Math.floor(rnd() * cands.length)]; x = pick[0]; y = pick[1]; }
+        }
+        if (x == null) { x = cx; y = cy + 96; }
         const g = E('g', { class: 'knot hidden-knot' }, knotG);
         E('circle', { cx: x, cy: y, r: 26, class: 'knot-ring' }, g);
         E('path', { d: `M${x - 12},${y} q12,-14 24,0 q-12,14 -24,0`, class: 'knot-mark' }, g);
@@ -234,11 +272,14 @@ const Mini = (() => {
         comb: { t: '通发', b: '按住鼠标左键，<b>顺着发旋往外</b>拖动，把每一缕头发梳通。<br>经过红圈打结处一定要<b>慢</b>；梳得太急会扯断头发。' },
         read: { t: '读旋', b: '按住左键<b>顺着发旋</b>慢拖过星位点亮；太快则星光一闪就灭，逆着发旋会扯疼主家。<br>星位全亮后，对照手札认出星宿。' },
         style: { t: '盘髻', b: '细看右侧主家要求，选出<b>最合时宜与身份</b>的发式。' },
-        collect: { t: '收发', b: '按行规<b>落发不留宅</b>——决定把梳下来的头发当众烧掉、交还主家，还是悄悄收进发囊。' },
+        collect: { t: '落发去哪了', b: '按行规<b>落发不留宅</b>，收发时你有三种做法：<br><b>当众烧掉</b>——守行规，风声下降，声名上升。<br><b>封好交还主家</b>——主家会更信任你。<br><b>悄悄收进发囊</b>——你会得到这缕头发，但风声上涨。头发以后有用，也可能害你。' },
       };
       let cur;
       const run = s => {
         cur = s; mark(s);
+        if (s === 'collect' && typeof Engine !== 'undefined' && Engine.state()?.tipsShown) {
+          Engine.state().tipsShown['落发去哪了'] = true;
+        }
         const startStage = () => ({ look, comb: doComb, read, style, collect })[s]();
         if (typeof Engine !== 'undefined' && Engine.showTip) Engine.showTip(STAGE_TIPS[s], startStage, 'comb_stage_' + s);
         else startStage();
@@ -439,17 +480,37 @@ const Mini = (() => {
           const t = E('text', { x: cx + dx, y: cy + dy + 8, class: 'map-sx', 'text-anchor': anc }, map); t.textContent = n;
         });
 
-        // 星位：目标宿的星形压在发旋上，半径限制在发间（太靠发旋梳不到）
+        // 星位：目标宿的星形压在发旋上，并裁剪至不透明发丝轮廓内（避免窄发图星位飞出头发外）
         const S = R * .64;
+        const fitStar = (dx0, dy0) => {
+          const sx = cx + dx0, sy = cy + dy0;
+          if (sy < 935 && inHair(sx, sy)) return [sx, sy];
+          for (let sc = 0.94; sc >= 0.28; sc -= 0.04) {
+            const px = cx + dx0 * sc, py = cy + dy0 * sc;
+            if (py < 935 && Math.hypot(px - cx, py - cy) >= 54 && (!w2 || Math.hypot(px - w2.x, py - w2.y) >= 54) && inHair(px, py)) return [px, py];
+          }
+          const baseA = Math.atan2(dy0, dx0), baseR = Math.hypot(dx0, dy0);
+          for (let da = 0.14; da <= Math.PI; da += 0.14) {
+            for (const sgn of [1, -1]) {
+              const a = baseA + sgn * da;
+              for (let rr = Math.min(baseR, R * 0.8); rr >= R * 0.26; rr -= 18) {
+                const px = cx + rr * Math.cos(a), py = cy + rr * Math.sin(a);
+                if (py < 935 && (!w2 || Math.hypot(px - w2.x, py - w2.y) >= 54) && inHair(px, py)) return [px, py];
+              }
+            }
+          }
+          return [sx, Math.min(sy, 920)];
+        };
         const stars = info.fig.map(([fx, fy]) => {
           let x = fx * S, y = fy * S; const r = Math.hypot(x, y);
           const rr = Math.max(R * .24, Math.min(R * .86, r || R * .24)), k = rr / (r || 1);
           if (!r) { x = rr; y = 0; } else { x *= k; y *= k; }
-          const g = E('g', { class: 'xstar', transform: `translate(${cx + x},${cy + y})` });
+          const [sx, sy] = fitStar(x, y);
+          const g = E('g', { class: 'xstar', transform: `translate(${sx.toFixed(1)},${sy.toFixed(1)})` });
           E('circle', { r: 22, class: 'xstar-glow' }, g);
           E('circle', { r: 6.5, class: 'xstar-core' }, g);
           E('circle', { r: 16, class: 'xstar-ring' }, g);
-          return { x: cx + x, y: cy + y, lit: false, g };
+          return { x: sx, y: sy, lit: false, g };
         });
         const edgeG = E('g', { class: 'xedges' }, svg);
         stars.forEach(s => svg.appendChild(s.g));
@@ -558,7 +619,7 @@ const Mini = (() => {
             const lbl = E('text', { x: sx2, y: sy2 + 96, 'text-anchor': 'middle', class: 'zw-label' }, secondG);
             lbl.textContent = `第二旋 · ${secondName}`;
             const sub = E('text', { x: sx2, y: sy2 + 122, 'text-anchor': 'middle', class: 'zw-sub' }, secondG);
-            sub.textContent = '第二个旋里另有帝星隐现，不必再梳';
+            sub.textContent = '天心自现';
             if (window.gsap) {
               gsap.fromTo(secondG, { opacity: 0, scale: 0.72, transformOrigin: `${sx2}px ${sy2}px` }, { opacity: 1, scale: 1, duration: 0.65, delay: 0.28, ease: 'power3.out' });
             }
@@ -576,9 +637,9 @@ const Mini = (() => {
         slip(`${opTip('结合主家要求，点击沿星轨排开的发式')}<b>主家要求</b><br>${opt.styleHint || '选一个合适的发式。'}`, '盘髻');
         const box = document.createElement('div');
         box.className = 'style-arc';
-        box.innerHTML = `<svg class="style-orbit-svg" viewBox="0 0 625 490" preserveAspectRatio="none"><path d="M16,205 Q310,36 608,148" class="orbit wine-line"/><path d="M36,240 Q330,78 596,188" class="orbit dashed"/></svg>`;
+        box.innerHTML = `<svg class="style-orbit-svg" viewBox="0 0 618 550" preserveAspectRatio="none"><path d="M16,184 Q309,44 602,148" class="orbit wine-line"/><path d="M36,218 Q329,86 590,186" class="orbit dashed"/></svg>`;
         const items = opt.styles || [];
-        const arcPos = items.length <= 2 ? [[105, 110], [365, 75]] : [[16, 128], [214, 52], [412, 92]];
+        const arcPos = items.length <= 2 ? [[92, 92], [326, 56]] : [[2, 70], [210, 26], [418, 50]];
         items.forEach((s, idx) => {
           const meta = bunMeta(s.name);
           const [px, py] = arcPos[idx % arcPos.length];
@@ -596,9 +657,10 @@ const Mini = (() => {
             b.classList.add('picked');
             [...box.querySelectorAll('.style-medallion')].forEach(el => { if (el !== b) el.classList.add('dimmed'); });
             result.style = s.name; result.styleOk = !!s.ok;
-            const bunImg = E('image', { href: `assets/ui/parts/${meta.img}`, x: cx - 185, y: cy - 230, width: 370, height: 430, class: 'bun-img', preserveAspectRatio: 'xMidYMid meet' }, svg);
+            root.classList.add('styled-done');
+            const bunImg = E('image', { href: `assets/ui/parts/${meta.img}`, x: cx - 210, y: cy - 245, width: 420, height: 480, class: 'bun-img', preserveAspectRatio: 'xMidYMid meet' }, svg);
             if (window.gsap) gsap.fromTo(bunImg, { opacity: 0, y: -18 }, { opacity: 1, y: 0, duration: 0.45, ease: 'power3.out' });
-            Decor.star(svg, cx + 135, cy - 110, 16);
+            Decor.star(svg, cx + 150, cy - 125, 16);
             const verdict = s.ok ? '甚合心意' : '略欠妥帖';
             const whyHtml = !s.ok && s.why ? `<div class="read-note">${s.why}</div>` : '';
             slip(`<b>${s.name} · ${verdict}</b><br>${s.note || ''}${whyHtml}`, '盘髻');
@@ -620,9 +682,18 @@ const Mini = (() => {
           result.collect = k; box.remove(); slip(txt, '收发');
           setTimeout(() => { close(); done(result); }, 1300);
         };
-        box.appendChild(btn('当众烧掉', () => choose('burn', '火盆里一缕青烟。规矩做足了。')));
-        if (opt.allowReturn) box.appendChild(btn('封好交还主家', () => choose('return', '你用红纸包好，双手递还。')));
-        if (opt.allowHide) box.appendChild(btn('悄悄收进发囊', () => choose('hide', '你把那缕头发卷进袖里的黑布发囊。心跳快了一拍。')));
+        const addTag = (label, enabled, why, onPick) => {
+          const wrap = document.createElement('div');
+          wrap.className = 'collect-opt';
+          const b = btn(label, onPick);
+          if (!enabled) b.disabled = true;
+          wrap.appendChild(b);
+          if (!enabled && why) wrap.insertAdjacentHTML('beforeend', `<span class="collect-why">${why}</span>`);
+          box.appendChild(wrap);
+        };
+        addTag('当众烧掉', true, '', () => choose('burn', '火盆里一缕青烟。规矩做足了。'));
+        addTag('封好交还主家', !!opt.allowReturn, '主家未曾索要', () => choose('return', '你用红纸包好，双手递还。'));
+        addTag('悄悄收进发囊', !!opt.allowHide, opt.watched ? '师父在旁看着' : '此回无隙可藏', () => choose('hide', '你把那缕头发卷进袖里的黑布发囊。心跳快了一拍。'));
         root.appendChild(box);
       }
       run(stages[0]);
@@ -1019,7 +1090,7 @@ const Mini = (() => {
           const tx = E('text', { x: barX + barW + 22, y: midY + 7, class: 'tension-lbl lbl-' + cls }, gaugeG);
           tx.textContent = label;
         };
-        segRect(deadHi, 100, 'tz-snap', '扯断（断发 -2）');
+        segRect(deadHi, 100, 'tz-snap', '扯断（青丝 -2）');
         segRect(deadLo, deadHi, 'tz-dead', isJie ? '抽开' : '死结');
         if (allowLive) segRect(liveLo, liveHi, 'tz-live', '活扣');
         const fillBar = E('rect', { x: barX + 4, y: barY + barH, width: barW - 8, height: 0, class: 'tension-fill' }, gaugeG);

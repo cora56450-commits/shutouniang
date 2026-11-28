@@ -45,21 +45,22 @@ const Decor = (() => {
       el('image', { href: 'assets/ui/parts/hexband.png', x: tx, y: y + 4, width: tw, height: ih, preserveAspectRatio: 'xMidYMid meet' }, g);
     }
   }
-  function ringText(p, cx, cy, r, text, id) {
+  function ringText(p, cx, cy, r, text) {
     const g = el('g', { class: 'spin', style: 'animation-duration:90s' }, p);
     el('circle', { cx, cy, r: r - 14, class: 'orbit' }, g);
-    const n = [...text].length;
-    // 偶数个非空白字对称落于圆环左右半弧，保证任意缩放下末行/末列不会只落单字
-    const a0 = -Math.PI / 2 + Math.PI / Math.max(2, n), sx = cx + r * Math.cos(a0), sy = cy + r * Math.sin(a0);
-    const dx = -2 * r * Math.cos(a0), dy = -2 * r * Math.sin(a0);
-    el('path', { id, d: `M${sx.toFixed(1)},${sy.toFixed(1)} a${r},${r} 0 1,1 ${dx.toFixed(1)},${dy.toFixed(1)} a${r},${r} 0 1,1 ${(-dx).toFixed(1)},${(-dy).toFixed(1)}`, fill: 'none' }, g);
-    // 文字均匀铺满整圈（首尾相接）：先以 0 字距实测排版宽，再按圆周长精确均分字距
-    const t = el('text', { class: 'ring-text', style: 'letter-spacing:0px' }, g);
-    const tp = el('textPath', { href: `#${id}` }, t);
-    tp.textContent = text;
-    const rawW = (typeof t.getComputedTextLength === 'function' ? t.getComputedTextLength() : 0) || n * 14;
-    const gap = Math.max(2, (2 * Math.PI * r - rawW) / n);
-    t.setAttribute('style', `letter-spacing:${gap.toFixed(2)}px`);
+    const chars = [...text], n = chars.length;
+    // 沿圆逐字切向均分排布：任意缩放与任意旋转角度下均保持单字独立、末字不落单且字距均匀
+    chars.forEach((ch, i) => {
+      const a = -Math.PI / 2 + i * Math.PI * 2 / n;
+      const x = cx + r * Math.cos(a), y = cy + r * Math.sin(a), rot = a * 180 / Math.PI + 90;
+      const t = el('text', {
+        class: 'ring-text',
+        'text-anchor': 'middle',
+        'dominant-baseline': 'central',
+        transform: `translate(${x.toFixed(1)},${y.toFixed(1)}) rotate(${rot.toFixed(1)})`,
+      }, g);
+      t.textContent = ch;
+    });
   }
   function orbit(p, cx, cy, rx, ry, rot, cls = 'orbit', dots = 2) {
     el('ellipse', { cx, cy, rx, ry, transform: `rotate(${rot} ${cx} ${cy})`, class: cls }, p);
@@ -108,10 +109,21 @@ const Decor = (() => {
     orbit(back, 700, 380, 620, 180, -22, 'orbit', 2);
     orbit(back, 1300, 640, 700, 300, 26, 'orbit light', 1);
     // 左上：沿圆排字（非标题页稍微右移避开左上竖排 HUD 日期）
-    ringText(back, isTitle ? 200 : 265, 195, 118, '✦天垂象·见吉凶·圣人象之✦发有旋·旋有星·星有归处', 'ring' + (opt.seed || 7));
-    // 竖排碎句（标题页下移避开深灰横带，避免压字）
-    const vt = el('text', { x: isTitle ? 96 : 1840, y: isTitle ? 660 : 640, class: 'vtext' }, back);
+    ringText(back, isTitle ? 200 : 265, 195, 128, '✦天垂象·见吉凶·圣人象之✦发有旋·旋有星·星有归处');
+    // 竖排碎句（夹紧右缘与底缘，即便镜头推近缩放也不裁出 1920×1080 舞台）
+    const vt = el('text', { x: isTitle ? 96 : 1810, y: isTitle ? 660 : 640, class: 'vtext' }, back);
     vt.textContent = opt.verse || '一缕青丝　一宿星';
+    if (typeof vt.getBBox === 'function') {
+      const bb = vt.getBBox();
+      if (bb.width > 0) {
+        let nx = parseFloat(vt.getAttribute('x')), ny = parseFloat(vt.getAttribute('y'));
+        if (bb.x + bb.width > 1864) nx -= (bb.x + bb.width - 1864);
+        if (bb.x < 36) nx += (36 - bb.x);
+        if (bb.y + bb.height > 1036) ny -= (bb.y + bb.height - 1036);
+        vt.setAttribute('x', Math.round(nx));
+        vt.setAttribute('y', Math.round(Math.max(60, ny)));
+      }
+    }
     // 前景：一条细轨和两颗小星压在立绘上，制造层叠
     orbit(front, 1100, 560, 760, 140, -6, 'orbit', 1);
     star(front, isTitle ? 1080 : 1420, 180, 26);

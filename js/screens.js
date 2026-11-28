@@ -114,7 +114,7 @@ const Screens = (() => {
     el.insertAdjacentHTML('beforeend', `<div class="title-veil" aria-hidden="true"></div><img class="title-logo" src="assets/ui/logo_title.png" alt="结发受长生">`);
     const m = document.createElement('div'); m.className = 'title-menu';
     const items = [['开始', () => wipe(() => naming(title))]];
-    if (Engine.hasSave()) items.push(['继续', () => wipe(() => { hideAll(); Engine.loadSlot(Engine.lastSlot()); })]);
+    if (Engine.hasSave()) items.push(['继续', () => wipe(() => { hideAll(); Engine.loadSlot(Engine.continueSlot ? Engine.continueSlot() : Engine.lastSlot()); })]);
     items.push(['读档', () => save('load', title)], ['星盘', () => map(title)], ['设置', () => settings(title)]);
     items.forEach(([t, f]) => {
       const b = document.createElement('button'); b.textContent = t;
@@ -125,7 +125,7 @@ const Screens = (() => {
     el.appendChild(m);
   }
 
-  // 开局主角设定页（「命格笺」：海报模式 + 背影剪影 + 竖幅宣纸三栏 + 十二时辰圆盘，固定命宫「空宫」）
+  // 开局主角设定页（「命格笺」：海报模式 + 背影剪影 + 竖幅宣纸三栏 + 十二时辰圆盘，命宫初记「未明」）
   function naming(back = title) {
     hideAll();
     const d = $('#decor'), df = $('#decor-front');
@@ -183,7 +183,7 @@ const Screens = (() => {
             <div class="nm-lbl">生辰</div>
             <div class="nm-shichen" id="nm-shichen">不记得</div>
             <div class="nm-zhu" id="nm-zhu">此命无历可稽，全凭一双巧手。</div>
-            <div class="nm-palace"><span>命宫</span><b>空宫</b></div>
+            <div class="nm-palace"><span>命宫</span><b>未明</b></div>
           </div>
         </div>
         <img class="nm-seal" src="assets/ui/parts/seal.png" alt="">

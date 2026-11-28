@@ -104,7 +104,8 @@ const Engine = (() => {
     const g = S?.gua || {}, pl = S?.player;
     const map = {
       gua: g.gua, upper: g.upper, lower: g.lower, bian: g.bian,
-      upperInfo: TRIGRAM_INFO[g.upper], lowerInfo: TRIGRAM_INFO[g.lower],
+      upperInfo: TRIGRAM_INFO[g.upper],
+      lowerInfo: (typeof TRIGRAM_VIRTUE !== 'undefined' && TRIGRAM_VIRTUE[g.lower]) || TRIGRAM_INFO[g.lower],
       name: (pl && pl.name && pl.name !== '无名') ? pl.name : (pl?.name || '你'),
       nick: (pl && pl.nick) ? pl.nick : '你',
     };
@@ -453,7 +454,12 @@ const Engine = (() => {
     if (document.fonts?.ready) document.fonts.ready.then(() => { t.style.fontSize = ''; fit(); });
   }
   function showCard(l) {
-    if (l.day) S.day = l.day; updateHUD();
+    if (l.day) {
+      S.day = l.day;
+      if (/^(第[一二三四五六七八九十]+章|终章)/.test(String(l.day))) S.chapter = l.day;
+    }
+    updateHUD();
+    autoSave(Math.max(0, S.i - 1));
     $('#dialogue').classList.add('hidden'); stopSkip(); sfx('page');
     const c = $('#card');
     if (cardTl) { cardTl.kill(); cardTl = null; }
@@ -740,6 +746,7 @@ const Engine = (() => {
     waitingChoice = false;
     if (c.set) applySet(c.set);
     if (c.goto) S.i = labels[c.goto];
+    autoSave(S.i);
     step();
   }
 
@@ -749,9 +756,18 @@ const Engine = (() => {
   function stopSkip() { skip = false; clearTimeout(autoTimer); syncButtons(); }
   function syncButtons() { document.querySelector('[data-act=auto]').classList.toggle('on', auto); document.querySelector('[data-act=skip]').classList.toggle('on', skip); }
 
-  // 存读档：保存当前行之前的位置，读档后重放到台词
-  function snapshot() { return JSON.parse(JSON.stringify({ ...S, i: Math.max(0, S.i - 1), time: Date.now(), line: fullText })); }
-  function saveSlot(n) { const all = load('saves') || {}; all[n] = snapshot(); store('saves', all); }
+  // 存读档：保存当前行之前的位置，读档后重放到台词（自动档存为 saves.auto，在每张日卡与每次选项后刷新）
+  function snapshot(idxOverride = null) {
+    const idx = idxOverride == null ? Math.max(0, S.i - 1) : Math.max(0, idxOverride);
+    return JSON.parse(JSON.stringify({ ...S, i: idx, time: Date.now(), line: idxOverride == null ? fullText : '' }));
+  }
+  function autoSave(idxOverride = null) {
+    if (!S) return;
+    const all = load('saves') || {};
+    all.auto = snapshot(idxOverride);
+    store('saves', all);
+  }
+  function saveSlot(n, idxOverride = null) { const all = load('saves') || {}; all[n] = snapshot(idxOverride); store('saves', all); }
   function loadSlot(n) {
     const all = load('saves') || {}; if (!all[n]) return false;
     clearOverlays();
@@ -766,10 +782,12 @@ const Engine = (() => {
     if (!S.player || !S.player.name) S.player = { name: '无名', nick: '', shichen: '不记得' };
     restoreVisuals(); step(); return true;
   }
+  const lastSlot = () => { const a = load('saves') || {}; let best = null; for (const k in a) if (!best || a[k].time > a[best].time) best = k; return best; };
+  const continueSlot = () => { const a = load('saves') || {}; return a.auto ? 'auto' : lastSlot(); };
   return {
-    newGame, clearOverlays, advance, toggleAuto, toggleSkip, stopAuto, saveSlot, loadSlot, settings, applyStageMode, showTip,
+    newGame, clearOverlays, advance, toggleAuto, toggleSkip, stopAuto, saveSlot, autoSave, loadSlot, settings, applyStageMode, showTip,
     saves: () => load('saves') || {}, endings: () => load('endings') || [], cgs: () => load('cgs') || [],
     state: () => S, store, load, hasSave: () => Object.keys(load('saves') || {}).length > 0,
-    lastSlot: () => { const a = load('saves') || {}; let best = null; for (const k in a) if (!best || a[k].time > a[best].time) best = k; return best; },
+    lastSlot, continueSlot,
   };
 })();
